@@ -1,6 +1,6 @@
 ![Autotab logo](public/icons/logo-wide.svg)
 
-A local AI tab-grouping extension for Chrome and Chromium-based browsers (including Helium).
+A local AI tab-grouping extension for Chrome and Chromium-based browsers.
 
 Autotab clusters your open tabs on-device, names each folder in English or Russian, and lets you drag tabs, rename, or recolor groups before applying native browser tab groups. No cloud inference, no account, and no API key.
 
@@ -8,10 +8,13 @@ Autotab clusters your open tabs on-device, names each folder in English or Russi
 
 By default (**Multilingual E5 · Fast cluster**), grouping runs in two local stages:
 
-| Stage | Model | Description |
-| --- | --- | --- |
-| **Cluster** (`e5`) | `Xenova/multilingual-e5-small` (~120 MB, WASM `q8`) | Embeds readable tabs in one batched pass, mean-centers vectors, and groups tabs with adaptive z-score clustering; opaque/unrelated tabs go to **Other** |
-| **Name** (`lfm3-balanced`) | `LiquidAI/LFM3-1.7B-ONNX` (~1.4 GB, WebGPU `q4f16`) | Writes a broad 1–2 word folder name for each cluster in English or Russian; identical names merge automatically |
+```mermaid
+flowchart LR
+  A["Open Tabs (Title + Trimmed URL)"] --> B["Multilingual E5 (~120 MB, WASM q8)"]
+  B --> C["Mean-Center + Adaptive Clustering"]
+  C --> D["LFM3 1.7B (~1.4 GB, WebGPU q4f16)"]
+  D --> E["Merged Broad Folders + Other"]
+```
 
 You can also switch to an **OpenJev** per-tab decision classifier (`kev4`, `kev`, or `laya`) in **Settings** (`src/config.js`).
 
