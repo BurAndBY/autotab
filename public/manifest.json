@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Autotab · Local AI tab groups",
+  "version": "0.1.0",
+  "description": "Generate shared categories with LFM3, then classify tabs with OpenJev models locally on WebGPU.",
+  "minimum_chrome_version": "132",
+  "permissions": ["tabs", "tabGroups", "sidePanel", "storage", "unlimitedStorage"],
+  "host_permissions": ["https://huggingface.co/*", "https://*.huggingface.co/*", "https://*.hf.co/*"],
+  "action": { "default_title": "Organize tabs with Autotab" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data:; style-src 'self'"
+  }
+}

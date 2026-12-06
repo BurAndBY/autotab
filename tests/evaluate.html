@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Autotab model evaluation</title><link rel="stylesheet" href="/sidepanel.css"><script type="module" src="/evaluate.js"></script></head>
+<body><main>
+  <h1>Local model evaluation</h1>
+  <p class="field-note">In-memory test input only. No pages are opened and no tabs are changed. This harness is not part of the extension.</p>
+  <section class="card setup">
+    <label for="model">Model</label><select id="model"><option value="lfm3-balanced">LFM3 1.7B</option><option value="qwen35-quality">Qwen3.5 2B</option><option value="qwen35-small">Qwen3.5 0.8B</option></select>
+    <label for="language">Group names</label><select id="language"><option value="ru">Русский</option><option value="en">English</option></select>
+    <label for="classifier">Grouping engine</label><select id="classifier"><option value="e5">Multilingual E5 (120 MB)</option><option value="kev">OpenJev / Kev 0.6B</option><option value="kev4">OpenJev / Kev 4B</option><option value="laya">OpenJev / Laya multilingual</option></select>
+    <label for="samples">Evaluation input (JSON: id, title, site)</label><textarea id="samples" rows="12" spellcheck="false" autocomplete="off"></textarea>
+    <label for="context">Optional user context</label><textarea id="context" rows="2"></textarea>
+  </section>
+  <button id="run" class="primary" type="button">Evaluate locally</button><button id="discover" class="secondary full" type="button">Generate categories only</button>
+  <label for="categories">Fixed categories (editable JSON)</label><textarea id="categories" rows="4" spellcheck="false" autocomplete="off"></textarea><button id="classify" class="secondary full" type="button">Classify with displayed categories</button><button id="stop" class="secondary full" type="button" hidden>Stop</button>
+  <p id="evaluation-status" role="status"></p>
+  <h2>Topics</h2><pre id="evaluation-topics"></pre><h2>Result</h2><pre id="evaluation-output"></pre>
+  <details><summary>Model diagnostics</summary><pre id="evaluation-diagnostics"></pre></details>
+  <details><summary>Direct prompt diagnostic</summary><label for="raw-prompt">Diagnostic prompt</label><textarea id="raw-prompt" rows="3"></textarea><button id="raw-run" type="button" class="secondary">Test raw prompt</button></details>
+</main></body></html>

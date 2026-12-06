@@ -1,0 +1,23 @@
+{
+  "name": "autotab-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local WebGPU tab grouping with LFM3 category discovery and OpenJev decision models.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --sourcemap",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node scripts/smoke.mjs",
+    "preview": "node scripts/dev-preview.mjs",
+    "verify": "npm test && npm run build && npm run test:browser"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@playwright/test": "1.65.1"
+  }
+}
