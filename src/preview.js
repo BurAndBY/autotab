@@ -42,7 +42,6 @@ function formatTabHost(rawUrl) {
 
 export function createPreview({ elements, isBusy }) {
   let groups = [];
-  let kept = [];
   let previewTabs = [];
   let previewWorkspace;
   let draggingTabId;
@@ -54,6 +53,18 @@ export function createPreview({ elements, isBusy }) {
     for (const node of elements.preview.querySelectorAll('.dragging, .drag-over')) {
       node.classList.remove('dragging', 'drag-over');
     }
+  }
+
+  function updateApply() {
+    const nonempty = groups.filter(group => group.tabIds.length);
+    elements.apply.disabled = isBusy() || !nonempty.length || nonempty.some(group => !group.name.trim());
+    elements.apply.textContent = `Apply ${nonempty.length} ${nonempty.length === 1 ? 'group' : 'groups'}`;
+  }
+
+  function moveTab(id, targetKey) {
+    groups.forEach(group => { group.tabIds = group.tabIds.filter(tabId => tabId !== id); });
+    groups.find(group => group.key === targetKey)?.tabIds.push(id);
+    render();
   }
 
   function attachDropTarget(container, targetKey) {
@@ -76,22 +87,6 @@ export function createPreview({ elements, isBusy }) {
     });
   }
 
-  attachDropTarget(elements.ungrouped, 'kept');
-
-  function updateApply() {
-    const nonempty = groups.filter(group => group.tabIds.length);
-    elements.apply.disabled = isBusy() || !nonempty.length || nonempty.some(group => !group.name.trim());
-    elements.apply.textContent = `Apply ${nonempty.length} ${nonempty.length === 1 ? 'group' : 'groups'}`;
-  }
-
-  function moveTab(id, target) {
-    groups.forEach(group => { group.tabIds = group.tabIds.filter(tabId => tabId !== id); });
-    kept = kept.filter(tabId => tabId !== id);
-    if (target === 'kept') kept.push(id);
-    else groups.find(group => group.key === target)?.tabIds.push(id);
-    render();
-  }
-
   function createTabRow(id, groupKey) {
     const tab = previewTabs[id];
     const { hostname, site } = formatTabHost(tab.url);
@@ -100,19 +95,6 @@ export function createPreview({ elements, isBusy }) {
     const title = el('span', 'tab-title', tab.title || hostname);
     title.title = tab.title || tab.url;
     info.append(title, el('span', 'tab-site', site));
-
-    const move = el('select', 'move-tab');
-    move.setAttribute('aria-label', `Move ${tab.title || 'tab'} to group`);
-    for (const group of groups) {
-      const option = el('option', '', group.name || 'Untitled group');
-      option.value = group.key;
-      move.append(option);
-    }
-    const keep = el('option', '', 'Leave as is');
-    keep.value = 'kept';
-    move.append(keep);
-    move.value = groupKey;
-    move.addEventListener('change', () => moveTab(id, move.value));
 
     const handle = el('span', 'tab-handle');
     handle.title = 'Drag to move tab';
@@ -129,29 +111,18 @@ export function createPreview({ elements, isBusy }) {
     });
     row.addEventListener('dragend', clearDragState);
 
-    row.append(handle, info, move);
+    row.append(handle, info);
     return row;
   }
 
   function render() {
     elements.groups.replaceChildren();
-    elements.ungroupedTabs.replaceChildren();
     const nonempty = groups.filter(group => group.tabIds.length);
     elements.heading.textContent = `${nonempty.length} suggested ${nonempty.length === 1 ? 'group' : 'groups'}`;
 
     groups.forEach(group => {
       const card = el('article', `group-card color-${group.color}`);
       const header = el('div', 'group-header');
-
-      const color = el('select', 'group-color');
-      color.setAttribute('aria-label', `Color for ${group.name}`);
-      for (const value of COLORS) {
-        const option = el('option', '', value);
-        option.value = value;
-        color.append(option);
-      }
-      color.value = group.color;
-      color.addEventListener('change', () => { group.color = color.value; render(); });
 
       const name = el('input', 'group-name');
       name.value = group.name;
@@ -160,16 +131,27 @@ export function createPreview({ elements, isBusy }) {
       name.addEventListener('input', () => { group.name = name.value; updateApply(); });
       name.addEventListener('change', render);
 
-      header.append(color, name, el('span', 'group-count', String(group.tabIds.length)));
+      const count = el('span', 'group-count', String(group.tabIds.length));
+
+      const color = el('select', 'group-color');
+      color.setAttribute('aria-label', `Color for ${group.name}`);
+      color.title = 'Change group color';
+      for (const value of COLORS) {
+        const option = el('option', '', value);
+        option.value = value;
+        color.append(option);
+      }
+      color.value = group.color;
+      color.addEventListener('change', () => { group.color = color.value; render(); });
+
+      header.append(name, count, color);
       card.append(header);
       attachDropTarget(card, group.key);
       group.tabIds.forEach(id => card.append(createTabRow(id, group.key)));
-      if (!group.tabIds.length) card.append(el('p', 'empty-group', 'Move a tab here to use this group.'));
+      if (!group.tabIds.length) card.append(el('p', 'empty-group', 'Drop a tab here to use this group.'));
       elements.groups.append(card);
     });
 
-    kept.forEach(id => elements.ungroupedTabs.append(createTabRow(id, 'kept')));
-    elements.ungrouped.hidden = !kept.length;
     elements.preview.hidden = false;
     updateApply();
   }
@@ -180,11 +162,16 @@ export function createPreview({ elements, isBusy }) {
       previewWorkspace = { ...workspace, tabs: previewTabs };
       return previewTabs;
     },
-    setResult(rawGroups, unassigned) {
-      groups = decorateGroups(rawGroups);
-      kept = unassigned;
+    setResult(rawGroups, unassigned = [], language = 'en') {
+      const combined = rawGroups.map(group => ({ ...group, tabIds: [...group.tabIds] }));
+      if (unassigned.length) {
+        const otherName = language === 'ru' ? 'Другое' : 'Other';
+        const existing = combined.find(group => /^(other|другое)$/i.test(group.name.trim()));
+        if (existing) existing.tabIds.push(...unassigned);
+        else combined.push({ name: otherName, tabIds: [...unassigned], isOther: true });
+      }
+      groups = decorateGroups(combined).map(group => (group.isOther ? { ...group, color: 'grey' } : group));
       render();
-      return kept.length;
     },
     addGroup(language) {
       groups.push({
@@ -197,12 +184,9 @@ export function createPreview({ elements, isBusy }) {
     },
     clear() {
       groups = [];
-      kept = [];
       previewTabs = [];
       previewWorkspace = undefined;
       elements.groups.replaceChildren();
-      elements.ungroupedTabs.replaceChildren();
-      elements.ungrouped.hidden = true;
       elements.preview.hidden = true;
     },
     getPlan() {

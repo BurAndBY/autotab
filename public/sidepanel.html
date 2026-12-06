@@ -25,19 +25,17 @@
         <div class="section-top"><h2>Settings</h2><button id="settings-close" class="text-button" type="button">Done</button></div>
         <label for="model">Category model</label>
         <select id="model">
-          <option value="lfm3-balanced">LFM3 · 1.7B — recommended</option>
-          <option value="qwen35-small">Qwen3.5 · 0.8B — lightweight</option>
-          <option value="qwen35-quality">Qwen3.5 · 2B — experimental</option>
+          <option value="lfm3-balanced">⭐ LFM3 · 1.7B</option>
+          <option value="qwen35-small">Qwen3.5 · 0.8B</option>
+          <option value="qwen35-quality">Qwen3.5 · 2B</option>
         </select>
-        <p id="model-note" class="field-note">About 1.4 GB once. Saved on this device.</p>
         <label for="classifier">Grouping engine</label>
         <select id="classifier">
-          <option value="e5">Multilingual E5 · 120 MB — recommended</option>
-          <option value="kev4">OpenJev / Kev · 4B — decision classifier</option>
-          <option value="kev">OpenJev / Kev · 0.6B — lightweight (experimental)</option>
-          <option value="laya">OpenJev / Laya · multilingual (experimental)</option>
+          <option value="e5">⭐ Multilingual E5 · 120 MB</option>
+          <option value="kev4">OpenJev / Kev · 4B</option>
+          <option value="kev">OpenJev / Kev · 0.6B</option>
+          <option value="laya">OpenJev / Laya · multilingual</option>
         </select>
-        <p id="classifier-note" class="field-note"></p>
         <div class="setting-row">
           <label for="language">Group names</label>
           <select id="language"><option value="en">English</option><option value="ru">Русский</option></select>
@@ -61,13 +59,11 @@
 
       <section id="preview" class="preview" aria-label="Suggested groups" hidden>
         <div class="section-top preview-top"><h2 id="preview-heading">Suggested groups</h2><button id="add-group" class="text-button" type="button">+ New group</button></div>
-        <p class="field-note">Rename a group or move a tab before applying.</p>
         <div id="groups"></div>
-        <div id="ungrouped" class="ungrouped" hidden><h3>Leave as they are</h3><div id="ungrouped-tabs"></div></div>
         <div class="apply-bar"><button id="apply" class="primary" type="button">Apply groups</button><button id="discard" class="text-button" type="button">Discard</button></div>
       </section>
 
-      <section class="privacy-note"><span class="privacy-mark" aria-hidden="true">◈</span><p>Tab details stay on your device.<br /><span>WebGPU inference. No account. No API key.</span></p></section>
+      <section class="privacy-note"><span class="privacy-mark" aria-hidden="true">◈</span><p>Tab details stay on your device.<br /><span>Local AI inference. No account. No API key.</span></p></section>
       <footer><span id="gpu-status">Checking WebGPU…</span><button id="undo" class="text-button" type="button" disabled>Undo last grouping</button></footer>
       <details class="help"><summary>First run & privacy</summary><p>The first run downloads model weights from Hugging Face. After caching, grouping works offline. Keep this panel open during download and grouping.</p><p>Only titles and trimmed URLs are processed, locally. Page contents are never read. Only settings are saved permanently; the undo snapshot stays in browser session storage.</p><p>Closing the panel frees model memory. Enable hardware acceleration in Chrome if WebGPU is unavailable.</p><button id="clear-cache" class="text-button" type="button">Remove downloaded models</button></details>
     </main>
