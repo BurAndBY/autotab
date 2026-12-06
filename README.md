@@ -10,10 +10,10 @@ By default (**Multilingual E5 · Fast cluster**), grouping runs in two local sta
 
 ```mermaid
 flowchart LR
-  A["Open Tabs (Title + Trimmed URL)"] --> B["Multilingual E5 (~120 MB, WASM q8)"]
-  B --> C["Mean-Center + Adaptive Clustering"]
-  C --> D["LFM3 1.7B (~1.4 GB, WebGPU q4f16)"]
-  D --> E["Merged Broad Folders + Other"]
+  A["Open Tabs"] --> B["Multilingual E5"]
+  B --> C["Adaptive Clustering"]
+  C --> D["LFM3 1.7B"]
+  D --> E["Merge + Other"]
 ```
 
 You can also switch to an **OpenJev** per-tab decision classifier (`kev4`, `kev`, or `laya`) in **Settings** (`src/config.js`).
