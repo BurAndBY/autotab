@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 128" fill="none">
+  <rect x="2" y="2" width="124" height="124" rx="29" fill="#315f45" />
+  <rect x="29" y="29" width="32" height="35" rx="6" fill="#dae6bc" />
+  <rect x="68" y="29" width="32" height="19" rx="6" fill="#a4bf8b" />
+  <rect x="68" y="55" width="32" height="44" rx="6" fill="#dae6bc" />
+  <rect x="29" y="71" width="32" height="28" rx="6" fill="#a4bf8b" />
+  <text x="154" y="88" font-family="system-ui, -apple-system, 'Segoe UI', BlinkMacSystemFont, sans-serif" font-size="72" font-weight="700" letter-spacing="-2.5" fill="#1f2d27">autotab<tspan fill="#82994c">.</tspan></text>
+</svg>

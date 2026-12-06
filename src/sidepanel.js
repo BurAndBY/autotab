@@ -1,4 +1,4 @@
-import { CLASSIFIERS, DEFAULT_SETTINGS, MODELS, sanitizeSettings } from './config.js';
+import { DEFAULT_SETTINGS, sanitizeSettings } from './config.js';
 import { tabForModel } from './grouping.js';
 import { applyGroups, getWorkspace, undoGrouping } from './browser.js';
 import { createPreview } from './preview.js';
@@ -19,8 +19,6 @@ const preview = createPreview({
     preview: $('preview'),
     heading: $('preview-heading'),
     groups: $('groups'),
-    ungrouped: $('ungrouped'),
-    ungroupedTabs: $('ungrouped-tabs'),
     apply: $('apply'),
   },
   isBusy: () => busy,
@@ -42,8 +40,6 @@ function applySettingsToForm(prefs) {
   $('language').value = prefs.language;
   $('guidance').value = prefs.guidance;
   $('include-grouped').checked = prefs.includeGrouped;
-  $('model-note').textContent = MODELS[prefs.model].note;
-  $('classifier-note').textContent = CLASSIFIERS[prefs.classifier].note;
 }
 
 function notify(message, kind = 'info') {
@@ -68,7 +64,6 @@ function setBusy(value, canCancel = false) {
   $('undo').disabled = value || !undo?.touched?.length;
   preview.updateApply();
   $('groups').inert = value;
-  $('ungrouped-tabs').inert = value;
 }
 
 function progress({ title, detail, percent }) {
@@ -118,12 +113,9 @@ function getWorker() {
     } else if (data.type === 'ready') {
       $('gpu-status').textContent = `WebGPU · ${data.label} · ${data.dtype.toUpperCase()}`;
     } else if (data.type === 'result') {
-      const keptCount = preview.setResult(data.groups, data.unassigned);
+      preview.setResult(data.groups, data.unassigned, $('language').value);
       $('status').hidden = true;
       setBusy(false);
-      if (keptCount) {
-        notify(`${keptCount} ${keptCount === 1 ? 'tab was' : 'tabs were'} not confidently assigned. They will stay as they are; you can move them into a group below.`);
-      }
     } else if (data.type === 'error') {
       $('status').hidden = true;
       setBusy(false);
@@ -221,8 +213,6 @@ for (const id of ['model', 'classifier', 'language', 'guidance', 'include-groupe
   $(id).addEventListener('change', async () => {
     preview.clear();
     const currentSettings = readSettings();
-    $('model-note').textContent = MODELS[currentSettings.model].note;
-    $('classifier-note').textContent = CLASSIFIERS[currentSettings.classifier].note;
     if (id === 'model' || id === 'classifier') {
       stopWorker();
       $('gpu-status').textContent = hasGpu ? 'WebGPU available' : 'WebGPU unavailable';
