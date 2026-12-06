@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Autotab</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+    <script type="module" src="sidepanel.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><img src="icons/48.png" width="32" height="32" alt="" /><span>autotab<span class="brand-dot">.</span></span></div>
+      <button id="settings-toggle" class="icon-button" type="button" aria-label="Settings" aria-controls="settings" aria-expanded="false" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9.6 3-.5 2.1-1.6.9-2.1-.6L3 9.5l1.6 1.5v2L3 14.5l2.4 4.1 2.1-.6 1.6.9.5 2.1h4.8l.5-2.1 1.6-.9 2.1.6 2.4-4.1-1.6-1.5v-2L21 9.5l-2.4-4.1-2.1.6-1.6-.9-.5-2.1Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </header>
+    <main>
+      <section class="workspace">
+        <div class="section-top"><h1>Your workspace</h1><span id="tab-count" class="pill">Checking tabs…</span></div>
+        <p class="field-note">Group the tabs in this window by topic.</p>
+      </section>
+
+      <section id="settings" class="setup card" aria-label="Grouping settings" hidden>
+        <div class="section-top"><h2>Settings</h2><button id="settings-close" class="text-button" type="button">Done</button></div>
+        <label for="model">Category model</label>
+        <select id="model">
+          <option value="lfm3-balanced">LFM3 · 1.7B — recommended</option>
+          <option value="qwen35-small">Qwen3.5 · 0.8B — lightweight</option>
+          <option value="qwen35-quality">Qwen3.5 · 2B — experimental</option>
+        </select>
+        <p id="model-note" class="field-note">About 1.4 GB once. Saved on this device.</p>
+        <label for="classifier">Grouping engine</label>
+        <select id="classifier">
+          <option value="e5">Multilingual E5 · 120 MB — recommended</option>
+          <option value="kev4">OpenJev / Kev · 4B — decision classifier</option>
+          <option value="kev">OpenJev / Kev · 0.6B — lightweight (experimental)</option>
+          <option value="laya">OpenJev / Laya · multilingual (experimental)</option>
+        </select>
+        <p id="classifier-note" class="field-note"></p>
+        <div class="setting-row">
+          <label for="language">Group names</label>
+          <select id="language"><option value="en">English</option><option value="ru">Русский</option></select>
+        </div>
+        <label for="guidance">What are you working on? <span class="optional">optional</span></label>
+        <textarea id="guidance" maxlength="600" rows="2" placeholder="e.g. CAD is for university; keep keyboard research together"></textarea>
+        <label class="check-label"><input id="include-grouped" type="checkbox" /><span>Also reorganize existing groups</span></label>
+        <p class="field-note scope-note">Current window only. Pinned and browser tabs stay put.</p>
+      </section>
+
+      <section id="status" class="status" role="status" aria-live="polite" hidden>
+        <div class="status-heading"><span id="status-title"></span><span id="status-percent"></span></div>
+        <progress id="progress" max="100"></progress>
+        <p id="status-detail"></p>
+        <p id="topic-list" class="field-note" hidden></p>
+      </section>
+      <div id="notice" class="notice" role="alert" hidden></div>
+
+      <button id="organize" class="primary" type="button"><span>Find my groups</span><span aria-hidden="true">↗</span></button>
+      <button id="cancel" class="secondary full" type="button" hidden>Stop</button>
+
+      <section id="preview" class="preview" aria-label="Suggested groups" hidden>
+        <div class="section-top preview-top"><h2 id="preview-heading">Suggested groups</h2><button id="add-group" class="text-button" type="button">+ New group</button></div>
+        <p class="field-note">Rename a group or move a tab before applying.</p>
+        <div id="groups"></div>
+        <div id="ungrouped" class="ungrouped" hidden><h3>Leave as they are</h3><div id="ungrouped-tabs"></div></div>
+        <div class="apply-bar"><button id="apply" class="primary" type="button">Apply groups</button><button id="discard" class="text-button" type="button">Discard</button></div>
+      </section>
+
+      <section class="privacy-note"><span class="privacy-mark" aria-hidden="true">◈</span><p>Tab details stay on your device.<br /><span>WebGPU inference. No account. No API key.</span></p></section>
+      <footer><span id="gpu-status">Checking WebGPU…</span><button id="undo" class="text-button" type="button" disabled>Undo last grouping</button></footer>
+      <details class="help"><summary>First run & privacy</summary><p>The first run downloads model weights from Hugging Face. After caching, grouping works offline. Keep this panel open during download and grouping.</p><p>Only titles and trimmed URLs are processed, locally. Page contents are never read. Only settings are saved permanently; the undo snapshot stays in browser session storage.</p><p>Closing the panel frees model memory. Enable hardware acceleration in Chrome if WebGPU is unavailable.</p><button id="clear-cache" class="text-button" type="button">Remove downloaded models</button></details>
+    </main>
+  </body>
+</html>
