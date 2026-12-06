@@ -27,7 +27,7 @@ const development = self.location.protocol === 'http:' && ['127.0.0.1', 'localho
 const i64 = (values, dims) => new Tensor('int64', BigInt64Array.from(values, BigInt), dims);
 
 async function requireGpuAdapter() {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+  const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) throw new Error('WebGPU is unavailable. Enable hardware acceleration and use an up-to-date Chrome with a supported GPU.');
   return adapter;
 }

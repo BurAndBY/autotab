@@ -257,7 +257,7 @@ async function init() {
     const fallback = { ...DEFAULT_SETTINGS, language: navigator.languages.some(l => l.startsWith('ru')) ? 'ru' : 'en' };
     applySettingsToForm(sanitizeSettings(saved.settings ?? fallback));
     undo = session.undo;
-    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+    const adapter = await navigator.gpu?.requestAdapter();
     hasGpu = !!adapter;
     $('gpu-status').textContent = hasGpu ? 'WebGPU available' : 'WebGPU unavailable';
     if (!hasGpu) notify('WebGPU is unavailable. Enable Chrome hardware acceleration and use a supported GPU.', 'error');

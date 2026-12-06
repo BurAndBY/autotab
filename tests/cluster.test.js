@@ -65,6 +65,7 @@ test('clusterTabEmbeddings handles empty or single tab safely', () => {
 
 test('cleanClusterName strips think tags, quotes, and folder prefixes with fallback', () => {
   assert.equal(cleanClusterName('<think>hmm</think>\nFolder: "FPGA & EBAZ4205".', 'Fallback'), 'FPGA & EBAZ4205');
+  assert.equal(cleanClusterName('Software Concepts</think>Studying', 'Fallback'), 'Studying');
   assert.equal(cleanClusterName('Папка: «Учёба и PDF»!', 'Fallback'), 'Учёба и PDF');
   assert.equal(cleanClusterName('   ', 'Fallback'), 'Fallback');
   assert.equal(fallbackClusterName([{ title: 'Helium Browser', site: 'helium.computer' }, { title: 'Helium Bangs', site: 'helium.computer/bangs' }], 'en'), 'Helium');
@@ -73,7 +74,7 @@ test('cleanClusterName strips think tags, quotes, and folder prefixes with fallb
 test('buildClusterNameMessages respects language and optional user guidance', () => {
   const clusterTabs = [{ title: 'Module_1.pdf', site: 'local file: Module_1.pdf' }];
   const ru = buildClusterNameMessages(clusterTabs, { language: 'ru', guidance: 'BSUIR university' });
-  assert.match(ru[0].content, /русском языке/);
+  assert.match(ru[0].content, /на русском/);
   assert.match(ru[1].content, /User context: BSUIR university/);
   assert.match(ru[1].content, /Module 1\.pdf/);
 });
